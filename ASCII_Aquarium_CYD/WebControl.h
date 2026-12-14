@@ -12,8 +12,8 @@ static const uint32_t WEB_PREVIEW_CAPTURE_EVERY_N_FRAMES = 3;
 static WebServer aquariumWebServer(80);
 static bool aquariumWebServerStarted = false;
 static uint16_t webPreviewPixels[WEB_PREVIEW_W * WEB_PREVIEW_H];
-static volatile bool webPreviewReady = false;
-static volatile uint32_t webPreviewFrameId = 0;
+static bool webPreviewReady = false;
+static uint32_t webPreviewFrameId = 0;
 
 static const char AQUARIUM_WEB_CONTROL_HTML[] PROGMEM = R"HTML(
 <!doctype html>
