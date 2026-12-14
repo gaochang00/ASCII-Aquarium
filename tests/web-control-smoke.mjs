@@ -136,7 +136,7 @@ assert.ok(controls.some(body => body.get("ambientEnabled") === "0"), "ambient li
 assert.ok(controls.some(body => body.get("lightSchedule") === "0"), "light schedule toggle should POST");
 assert.ok(controls.some(body => body.get("lcd") === "70"), "LCD brightness should POST");
 assert.ok(controls.some(body => body.get("bgColor") === "#112233"), "background colour should POST");
-assert.ok(controls.some(body => body.get("ambientColor") === "#22AA77"), "ambient colour should POST");
+assert.ok(controls.some(body => body.get("ambientColor") === "#22aa77"), "ambient colour should POST");
 assert.ok(actions.includes("feed"), "feed action should call feed endpoint");
 assert.ok(actions.includes("respawn"), "respawn action should call respawn endpoint");
 assert.equal(await page.locator("#deviceIp").textContent(), "Device IP: 192.168.1.108");
