@@ -64,6 +64,11 @@ await page.locator("#fish").evaluate(el => {
 });
 await page.waitForFunction(() => document.querySelector("#fishValue")?.textContent === "20");
 await page.waitForFunction(() => document.querySelector("#fish").value === "20");
+await page.locator("#autoFeed").selectOption("4");
+await page.locator("#octopus").selectOption("4");
+await page.locator("#seahorse").selectOption("6");
+await page.locator("#snail").selectOption("0");
+await page.locator("#jellyfish").selectOption("2");
 await page.locator("#background").selectOption("3");
 await page.locator("#clockStyle").selectOption("1");
 await page.locator("#timezone").selectOption("23");
@@ -73,6 +78,26 @@ await page.locator("#autoSky").uncheck();
 await page.locator("#clockVisible").uncheck();
 await page.locator("#ambientEnabled").uncheck();
 await page.locator("#lightSchedule").uncheck();
+await page.locator("#sway").evaluate(el => {
+  el.value = "1.5";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.locator("#length").evaluate(el => {
+  el.value = "1.2";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.locator("#randomness").evaluate(el => {
+  el.value = "0.2";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.locator("#ambient").evaluate(el => {
+  el.value = "60";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
 await page.locator("#lcd").evaluate(el => {
   el.value = "70";
   el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -91,7 +116,16 @@ await page.locator("#respawn").click();
 await page.waitForTimeout(200);
 
 assert.ok(controls.some(body => body.get("fish") === "20"), "fish slider should POST updated value");
+assert.ok(controls.some(body => body.get("autoFeed") === "4"), "automatic feeding should POST");
+assert.ok(controls.some(body => body.get("octopus") === "4"), "octopus frequency should POST");
+assert.ok(controls.some(body => body.get("seahorse") === "6"), "seahorse frequency should POST");
+assert.ok(controls.some(body => body.get("snail") === "0"), "snail frequency should POST");
+assert.ok(controls.some(body => body.get("jellyfish") === "2"), "jellyfish frequency should POST");
 assert.ok(controls.some(body => body.get("background") === "3"), "background style should POST");
+assert.ok(controls.some(body => body.get("sway") === "1.5"), "seaweed sway should POST");
+assert.ok(controls.some(body => body.get("length") === "1.2"), "seaweed length should POST");
+assert.ok(controls.some(body => body.get("randomness") === "0.2"), "seaweed randomness should POST");
+assert.ok(controls.some(body => body.get("ambient") === "60"), "ambient brightness should POST");
 assert.ok(controls.some(body => body.get("clockStyle") === "1"), "clock style should POST");
 assert.ok(controls.some(body => body.get("timezone") === "23"), "timezone should POST");
 assert.ok(controls.some(body => body.get("ambientRainbow") === "1"), "ambient rainbow should POST");
