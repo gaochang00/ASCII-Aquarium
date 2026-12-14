@@ -438,7 +438,7 @@ static void webControlInit() {
 
 void webControlCapturePreview(TFT_eSprite& surface, int globalY, int stripHeight) {
   if ((frameCount % WEB_PREVIEW_CAPTURE_EVERY_N_FRAMES) != 0) return;
-  uint8_t* raw = surface.getPointer();
+  uint8_t* raw = reinterpret_cast<uint8_t*>(surface.getPointer());
   if (!raw) return;
 
   int firstY = max(globalY, 0);
@@ -451,7 +451,8 @@ void webControlCapturePreview(TFT_eSprite& surface, int globalY, int stripHeight
       uint16_t color;
       if (mainCanvasActualColorDepth == 16) {
         const uint16_t* pixels = reinterpret_cast<const uint16_t*>(raw);
-        color = pixels[(size_t)localY * SCREEN_W + x];
+        uint16_t storedColor = pixels[(size_t)localY * SCREEN_W + x];
+        color = (uint16_t)((storedColor >> 8) | (storedColor << 8));
       } else {
         color = surface.readPixel(x, localY);
       }
