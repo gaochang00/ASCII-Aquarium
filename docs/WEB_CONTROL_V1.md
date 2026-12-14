@@ -42,7 +42,7 @@ This branch adds a local-network control panel to the CYD v2.39 firmware.
 
 ## Notes and limitations
 
-- This is a local-LAN feature, not an Internet remote-access service. Do not expose port 80 to the public Internet. Use it only on a trusted home network.
+- This is a local-LAN feature, not an Internet remote-access service. V1 has no login or password protection: anyone on the same reachable local network can open the page and control the aquarium. Use it only on a trusted private network, keep guest devices isolated, and do not expose port 80 to the public Internet.
 - The current preview is sampled from the firmware's render buffer, not a camera or a separately generated browser animation. It is a reduced-resolution live preview rather than a full-resolution video stream.
 - HTTP handling is synchronous in the Arduino WebServer loop. If preview polling affects animation smoothness on a particular board/network, reduce preview polling frequency in the page script or increase the frame-capture interval.
 - The current V1 page controls the primary requested settings. Fine-grained Auto Sky colour slots, clock text colour/font/position, and individual light-schedule times remain available from the original touchscreen menus.
