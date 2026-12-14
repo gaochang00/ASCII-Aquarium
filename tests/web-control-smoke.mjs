@@ -64,11 +64,45 @@ await page.locator("#fish").evaluate(el => {
 });
 await page.waitForFunction(() => document.querySelector("#fishValue")?.textContent === "20");
 await page.waitForFunction(() => document.querySelector("#fish").value === "20");
+await page.locator("#background").selectOption("3");
+await page.locator("#clockStyle").selectOption("1");
+await page.locator("#timezone").selectOption("23");
+await page.locator("#ambientRainbow").selectOption("1");
+await page.locator("#bgRainbow").uncheck();
+await page.locator("#autoSky").uncheck();
+await page.locator("#clockVisible").uncheck();
+await page.locator("#ambientEnabled").uncheck();
+await page.locator("#lightSchedule").uncheck();
+await page.locator("#lcd").evaluate(el => {
+  el.value = "70";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.locator("#bgColor").evaluate(el => {
+  el.value = "#112233";
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.locator("#ambientColor").evaluate(el => {
+  el.value = "#22AA77";
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
 await page.locator("#feed").click();
 await page.locator("#respawn").click();
-await page.waitForTimeout(150);
+await page.waitForTimeout(200);
 
 assert.ok(controls.some(body => body.get("fish") === "20"), "fish slider should POST updated value");
+assert.ok(controls.some(body => body.get("background") === "3"), "background style should POST");
+assert.ok(controls.some(body => body.get("clockStyle") === "1"), "clock style should POST");
+assert.ok(controls.some(body => body.get("timezone") === "23"), "timezone should POST");
+assert.ok(controls.some(body => body.get("ambientRainbow") === "1"), "ambient rainbow should POST");
+assert.ok(controls.some(body => body.get("bgRainbow") === "0"), "background rainbow toggle should POST");
+assert.ok(controls.some(body => body.get("autoSky") === "0"), "Auto Sky toggle should POST");
+assert.ok(controls.some(body => body.get("clockVisible") === "0"), "clock visibility should POST");
+assert.ok(controls.some(body => body.get("ambientEnabled") === "0"), "ambient light toggle should POST");
+assert.ok(controls.some(body => body.get("lightSchedule") === "0"), "light schedule toggle should POST");
+assert.ok(controls.some(body => body.get("lcd") === "70"), "LCD brightness should POST");
+assert.ok(controls.some(body => body.get("bgColor") === "#112233"), "background colour should POST");
+assert.ok(controls.some(body => body.get("ambientColor") === "#22AA77"), "ambient colour should POST");
 assert.ok(actions.includes("feed"), "feed action should call feed endpoint");
 assert.ok(actions.includes("respawn"), "respawn action should call respawn endpoint");
 assert.equal(await page.locator("#deviceIp").textContent(), "Device IP: 192.168.1.108");
