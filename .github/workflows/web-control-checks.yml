@@ -1,0 +1,104 @@
+name: Web control firmware and browser checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/web-control-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-build:
+    name: Compile ESP32 CYD firmware
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib update-index
+          arduino-cli lib install TFT_eSPI
+          arduino-cli lib install XPT2046_Touchscreen
+
+      - name: Configure TFT_eSPI for this CYD board
+        run: |
+          TFT_DIR="$HOME/Arduino/libraries/TFT_eSPI"
+          cp User_Setup.h "$TFT_DIR/User_Setup.h"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path.home() / "Arduino/libraries/TFT_eSPI/User_Setup_Select.h"
+          text = p.read_text()
+          lines = text.splitlines()
+          found = False
+          output = []
+          for line in lines:
+              if re.match(r'^\s*//\s*#include\s*[<"]User_Setup\.h[>"]', line):
+                  if not found:
+                      output.append(re.sub(r'^\s*//\s*', '', line, count=1))
+                      found = True
+                  else:
+                      output.append(line)
+              elif re.match(r'^\s*#include\s*[<"]User_Setup\.h[>"]', line):
+                  if not found:
+                      output.append(line)
+                      found = True
+                  else:
+                      output.append("// " + line)
+              else:
+                  output.append(line)
+          if not found:
+              output.append("#include <User_Setup.h>")
+          p.write_text("\n".join(output) + "\n")
+          PY
+
+      - name: Prepare Arduino sketch folder
+        run: |
+          mkdir -p build/ASCII_Aquarium_CYD
+          cp ASCII_Aquarium_CYD/ASCII_Aquarium_CYD_2.39.ino build/ASCII_Aquarium_CYD/ASCII_Aquarium_CYD.ino
+          cp ASCII_Aquarium_CYD/WebControl.h build/ASCII_Aquarium_CYD/WebControl.h
+
+      - name: Compile for ESP32 Dev Module
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32 \
+            --warnings all \
+            --build-path build/arduino-build \
+            build/ASCII_Aquarium_CYD
+
+      - name: Upload CYD2USB firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyd2usb-web-control-v1-firmware
+          path: build/arduino-build/*.bin
+          if-no-files-found: error
+          retention-days: 14
+
+  browser-smoke-test:
+    name: Test web dashboard in Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run dashboard browser tests
+        run: node tests/web-control-smoke.mjs

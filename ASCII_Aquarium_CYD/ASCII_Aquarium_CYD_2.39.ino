@@ -6388,6 +6388,8 @@ bool saveSingleCaptureSlowBmp(bool showToast) {
   return saveCaptureFrameSlowBmp(false, showToast);
 }
 
+void webControlCapturePreview(TFT_eSprite& surface, int globalY, int stripHeight);
+
 void renderFrame() {
   if (!spriteReady) return;
 
@@ -6399,6 +6401,7 @@ void renderFrame() {
       stripRenderY = y;
       applyRenderViewport(canvas);
       drawSceneLayers(canvas, false);
+      webControlCapturePreview(canvas, y, stripH);
       stripRenderActive = false;
       canvas.resetViewport();
       canvas.pushSprite(DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y + y, 0, 0, SCREEN_W, stripH);
@@ -6415,6 +6418,7 @@ void renderFrame() {
 
   applyRenderViewport(canvas);
   drawSceneLayers(canvas, false);
+  webControlCapturePreview(canvas, 0, SCREEN_H);
   canvas.pushSprite(DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y);
   if (captureSequenceEnabled) {
     saveCaptureFrameSlowBmp(true, false);
@@ -7472,6 +7476,8 @@ void processTouch() {
   spawnFlake((float)x, (float)y);
 }
 
+#include "WebControl.h"
+
 // ------------------------------ Setup / Loop ---------------------------------
 void setup() {
   Serial.begin(115200);
@@ -7481,6 +7487,7 @@ void setup() {
   spriteReady = allocateMainCanvas();
 
   loadPersistentState();
+  webControlInit();
   if (wifiEnabled) {
     setWifiStatus(wifiSsid[0] ? "Starting..." : "Ready to scan");
   }
@@ -7594,6 +7601,7 @@ void loop() {
   serviceAutoSky();
   serviceBackgroundRainbow(aquariumNowMs);
   serviceWifi(now);
+  webControlService(now);
   serviceSettingsPersistence(now);
   serviceAutoFeed(aquariumNowMs);
   updateFlakes(dt);

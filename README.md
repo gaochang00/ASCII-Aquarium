@@ -165,6 +165,12 @@ Also, we have preliminary support for the much nicer [JC3248w535 board](https://
 - Trimmed the colour picker swatch grid so it stays compact
 
 
+## Local Web Control V1
+
+This development branch adds a browser-based control panel served by the ESP32 over your local Wi-Fi network. It includes fish and bubble controls, feeding, visitor schedules, backgrounds, seaweed, clock, lighting, and a live preview sampled from the physical TFT render buffer.
+
+See [Web Control V1 setup and API guide](docs/WEB_CONTROL_V1.md) for build and connection instructions.
+
 ## Basic Controls ><((((*>
 
 
