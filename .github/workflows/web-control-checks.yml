@@ -75,6 +75,14 @@ jobs:
             --build-path build/arduino-build \
             build/ASCII_Aquarium_CYD
 
+      - name: Upload CYD2USB firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyd2usb-web-control-v1-firmware
+          path: build/arduino-build/*.bin
+          if-no-files-found: error
+          retention-days: 14
+
   browser-smoke-test:
     name: Test web dashboard in Chromium
     runs-on: ubuntu-latest
