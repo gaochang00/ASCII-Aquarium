@@ -155,7 +155,7 @@ async function updateStatus(){
  try{
   const r=await fetch('/api/status?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('offline');
   const s=await r.json();$('dot').classList.add('on');setText('connection','ONLINE');setText('deviceIp','Device IP: '+s.ip);setText('rssi','Wi-Fi: '+s.rssi+' dBm');
-  const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
+  const set=(id,v)=>{const e=$(id);if(document.activeElement===e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v};
   set('fish',s.fish);setText('fishValue',s.fish);set('bubbles',s.bubbles);setText('bubblesValue',s.bubbles);
   set('autoFeed',s.autoFeed);set('octopus',s.octopus);set('seahorse',s.seahorse);set('snail',s.snail);set('jellyfish',s.jellyfish);
   set('background',s.background);set('bgRainbow',s.bgRainbow);set('autoSky',s.autoSky);set('bgColor',s.bgColor);
