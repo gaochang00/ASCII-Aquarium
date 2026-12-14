@@ -45,7 +45,8 @@ await page.route("**/api/frame?*", async route => {
   });
 });
 
-await page.setContent(html, { waitUntil: "domcontentloaded" });
+await page.route("http://aquarium.local/", route => route.fulfill({ status: 200, contentType: "text/html", body: html }));
+await page.goto("http://aquarium.local/", { waitUntil: "domcontentloaded" });
 await page.waitForFunction(() => document.querySelector("#connection")?.textContent === "ONLINE");
 await page.waitForFunction(() => document.querySelector("#frameInfo")?.textContent.includes("frame 42"));
 
