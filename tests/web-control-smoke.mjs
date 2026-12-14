@@ -1,0 +1,77 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const header = fs.readFileSync("ASCII_Aquarium_CYD/WebControl.h", "utf8");
+const match = header.match(/const char AQUARIUM_WEB_CONTROL_HTML\[\] PROGMEM = R"HTML\(([\s\S]*?)\)HTML";/);
+assert.ok(match, "embedded web dashboard HTML must be present");
+const html = match[1];
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+const controls = [];
+const actions = [];
+
+page.on("pageerror", error => { throw error; });
+
+await page.route("**/api/status?*", async route => {
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      connected: true, ip: "192.168.1.108", rssi: -48,
+      fish: 18, bubbles: 12, autoFeed: 2, octopus: 12, seahorse: 2,
+      snail: 2, jellyfish: 1, background: 1, bgRainbow: true, autoSky: true,
+      bgColor: "#003B78", sway: 1.1, length: 1.35, randomness: 0.35,
+      clockVisible: true, clock24: true, clockStyle: 0, timezone: 22,
+      lcd: 85, ambientEnabled: true, ambient: 45, ambientColor: "#00AACC",
+      ambientRainbow: false, lightSchedule: true, frameId: 42
+    })
+  });
+});
+await page.route("**/api/control", async route => {
+  controls.push(new URLSearchParams(route.request().postData() || ""));
+  await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+});
+await page.route("**/api/action?*", async route => {
+  actions.push(new URL(route.request().url()).searchParams.get("action"));
+  await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+});
+await page.route("**/api/frame?*", async route => {
+  await route.fulfill({
+    status: 200,
+    headers: { "Content-Type": "application/octet-stream", "X-Frame-Id": "42" },
+    body: Buffer.alloc(160 * 120 * 2, 0x1f)
+  });
+});
+
+await page.setContent(html, { waitUntil: "domcontentloaded" });
+await page.waitForFunction(() => document.querySelector("#connection")?.textContent === "ONLINE");
+await page.waitForFunction(() => document.querySelector("#frameInfo")?.textContent.includes("frame 42"));
+
+assert.equal(await page.locator("#fish").inputValue(), "18", "status should populate fish slider");
+assert.equal(await page.locator("#autoSky").isChecked(), true, "checkbox status must sync using checked state");
+assert.equal(await page.locator("#bgRainbow").isChecked(), true, "rainbow checkbox must sync");
+assert.equal(await page.locator("#clockVisible").isChecked(), true, "clock checkbox must sync");
+assert.equal(await page.locator("#ambientEnabled").isChecked(), true, "ambient checkbox must sync");
+assert.equal(await page.locator("#lightSchedule").isChecked(), true, "schedule checkbox must sync");
+
+await page.locator("#fish").evaluate(el => {
+  el.value = "20";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.waitForFunction(() => document.querySelector("#fishValue")?.textContent === "20");
+await page.waitForFunction(() => document.querySelector("#fish").value === "20");
+await page.locator("#feed").click();
+await page.locator("#respawn").click();
+await page.waitForTimeout(150);
+
+assert.ok(controls.some(body => body.get("fish") === "20"), "fish slider should POST updated value");
+assert.ok(actions.includes("feed"), "feed action should call feed endpoint");
+assert.ok(actions.includes("respawn"), "respawn action should call respawn endpoint");
+assert.equal(await page.locator("#deviceIp").textContent(), "Device IP: 192.168.1.108");
+assert.equal(await page.locator("#rssi").textContent(), "Wi-Fi: -48 dBm");
+
+console.log("PASS: dashboard loads, device state syncs, checkbox state syncs, preview frame renders, fish control POSTs, feed and respawn actions POST.");
+await browser.close();
